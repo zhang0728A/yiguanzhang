@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>衣冠纹章 · 中国传统服饰与纹样</title>
+<meta name="description" content="一款以中国传统服饰与纹样为主题的离线小游戏：纹样识意、补子辨官、纹样拼图、一眼识纹、衣冠有序、服色与礼制六关。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ==================== 开始界面 ==================== -->
+  <section class="screen screen-start is-active" id="screen-start">
+    <div class="start-inner">
+
+      <div class="seal" aria-hidden="true"><span>衣冠</span></div>
+
+      <h1 class="game-title">衣冠纹章</h1>
+      <p class="game-sub">中国传统服饰与纹样 · 六关小游戏</p>
+      <div class="title-rule" aria-hidden="true"><i></i><span>◆</span><i></i></div>
+
+      <div class="rule-card">
+        <p class="rule-lead">纹以载道，衣以章身。六道关隘，替这些衣裳找回它们的纹样、等级与年月。</p>
+        <ol class="start-levels">
+          <li><i>一</i><b>纹样识意</b><span>六种纹样与寓意的配对</span></li>
+          <li><i>二</i><b>补子辨官</b><span>补子与章服制度问答</span></li>
+          <li><i>三</i><b>纹样拼图</b><span>九块碎片拼回满地团花</span></li>
+          <li><i>四</i><b>一眼识纹</b><span>限时在六纹中找出目标</span></li>
+          <li><i>五</i><b>衣冠有序</b><span>按朝代为六件衣裳排序</span></li>
+          <li><i>六</i><b>服色与礼制</b><span>服色、纹样与礼制进阶问答</span></li>
+        </ol>
+        <p class="rule-foot">每关 <b>3 次</b>失误机会，连击有额外加分；答错即给出文化释义。
+          题库每局随机抽取，最佳成绩自动记在本机。</p>
+      </div>
+
+      <p class="best-line" id="bestLine">尚无记录 —— 你的第一局，从现在开始</p>
+
+      <div class="start-actions">
+        <button type="button" class="btn btn-primary" id="btnStart">开始游玩</button>
+        <button type="button" class="btn btn-ghost js-sound" id="btnSoundStart"
+                aria-pressed="true" title="音效开（点击关闭）">♪ 音效：开</button>
+        <button type="button" class="btn btn-ghost js-bgm" id="btnBgmStart"
+                aria-pressed="true" title="背景乐开（点击关闭）">♫ 背景乐：开</button>
+      </div>
+
+      <p class="start-set-line">
+        <button type="button" class="link-btn" id="btnSettings" title="调节音乐与音效音量">⚙ 声音设置</button>
+      </p>
+
+      <p class="start-note">纯 HTML / CSS / JavaScript · 断网双击本文件即可游玩</p>
+    </div>
+  </section>
+
+  <!-- ==================== 游戏界面 ==================== -->
+  <section class="screen screen-game" id="screen-game">
+
+    <header class="hud">
+      <div class="hud-left">
+        <span class="hud-chapter" id="hudChapter">第 一 关</span>
+        <span class="hud-level" id="hudLevel">纹样识意</span>
+      </div>
+
+      <div class="hud-mid">
+        <div class="progress" role="progressbar" aria-label="本关进度"><i id="progressBar"></i></div>
+        <span class="hud-progress" id="hudProgress" aria-live="polite">0 / 6</span>
+      </div>
+
+      <div class="hud-right">
+        <span class="hud-combo" id="hudCombo" aria-live="polite"></span>
+        <span class="hud-score" id="hudScore" aria-live="polite">0</span>
+        <span class="hud-lives" id="hudLives" aria-label="剩余失误机会 3 次"></span>
+        <button type="button" class="icon-btn js-sound is-icon" id="btnSound"
+                aria-pressed="true" title="音效开（点击关闭）">♪</button>
+        <button type="button" class="icon-btn js-bgm is-icon" id="btnBgm"
+                aria-pressed="true" title="背景乐开（点击关闭）">♫</button>
+        <button type="button" class="icon-btn is-icon" id="btnSet" title="声音设置">⚙</button>
+        <button type="button" class="icon-btn" id="btnHome" title="返回首页（Esc）">✕</button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage"><!-- 六个关卡由 JS 动态注入 --></div>
+  </section>
+
+  <!-- ==================== 结算界面 ==================== -->
+  <section class="screen screen-end" id="screen-end">
+    <div class="end-inner" id="endInner"></div>
+  </section>
+
+</div>
+
+<!-- 关卡过场幕布 -->
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="curtain-box">
+    <span class="curtain-no" id="curtainNo"></span>
+    <strong class="curtain-name" id="curtainName"></strong>
+    <p class="curtain-tip" id="curtainTip"></p>
+  </div>
+</div>
+
+<!-- 文化释义提示条（对读屏软件播报） -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ==================== 声音设置 ==================== -->
+<div class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+  <div class="settings-card">
+    <p class="settings-kicker">声 音 设 置</p>
+    <h2 class="settings-title" id="setTitle">音乐与音效分开调</h2>
+
+    <div class="set-row">
+      <label for="setMusic">音乐 <em>背景古琴与结局氛围乐</em></label>
+      <output id="setMusicVal" for="setMusic">34</output>
+      <input type="range" id="setMusic" min="0" max="100" step="1" value="34"
+             aria-label="音乐音量，0 到 100">
+    </div>
+
+    <div class="set-row">
+      <label for="setSfx">音效 <em>拨弦、对错提示与过关音</em></label>
+      <output id="setSfxVal" for="setSfx">50</output>
+      <input type="range" id="setSfx" min="0" max="100" step="1" value="50"
+             aria-label="音效音量，0 到 100">
+    </div>
+
+    <p class="set-tip">音乐始终压在音效下面，拖到 0 就是关掉那一路声音。设置会记在本机，下次打开还是这一档。</p>
+    <button type="button" class="btn btn-primary" id="btnSetClose">完成</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="patterns.js"></script>
+<script src="garments.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
